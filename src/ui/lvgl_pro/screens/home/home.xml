@@ -1,0 +1,64 @@
+<screen>
+	<styles>
+		<!-- OFF: Gray -->
+		<style
+			name="style_light_off"
+			bg_color="0x4B5563"
+			radius="16"
+			border_width="0"
+		/>
+
+		<!-- ON: Green -->
+		<style
+			name="style_light_on"
+			bg_color="0x16A34A"
+			radius="16"
+			border_width="0"
+		/>
+	</styles>
+
+	<view width="100%" height="100%" style_bg_color="0x111827">
+		<lv_button
+			name="btn_light"
+			x="150"
+			y="115"
+			width="180"
+			height="90"
+			checkable="true"
+		>
+			<!-- Default OFF style -->
+			<style name="style_light_off" />
+
+			<!-- ON style -->
+			<style name="style_light_on" selector="checked" />
+
+			<!-- Keep button state synchronized -->
+			<bind_state_if_eq
+				subject="light_status"
+				state="checked"
+				ref_value="1"
+			/>
+
+			<!-- Toggle state when clicked -->
+			<subject_toggle_event subject="light_status" trigger="clicked" />
+
+			<!-- OFF label -->
+			<lv_label text="OFF" align="center" style_text_color="0xFFFFFF">
+				<bind_flag_if_eq
+					subject="light_status"
+					flag="hidden"
+					ref_value="1"
+				/>
+			</lv_label>
+
+			<!-- ON label -->
+			<lv_label text="ON" align="center" style_text_color="0xFFFFFF">
+				<bind_flag_if_eq
+					subject="light_status"
+					flag="hidden"
+					ref_value="0"
+				/>
+			</lv_label>
+		</lv_button>
+	</view>
+</screen>
