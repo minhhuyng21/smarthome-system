@@ -88,6 +88,8 @@ lv_obj_t * home_create(void)
         lv_obj_set_style_text_color(lv_label_1, lv_color_hex(0xFFFFFF), 0);
         lv_obj_bind_flag_if_eq(lv_label_1, light_status, LV_OBJ_FLAG_HIDDEN, 0);
 
+        lv_obj_add_event_cb(btn_light, on_relay_toggled, LV_EVENT_CLICKED, NULL);
+
         the_root = lv_obj_0;
     }
     #endif

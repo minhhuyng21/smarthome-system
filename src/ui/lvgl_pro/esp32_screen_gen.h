@@ -112,6 +112,8 @@ extern lv_subject_t * light_status;
  * Event Callbacks
  *----------------*/
 
+void on_relay_toggled(lv_event_t * e);
+
 /*----------------
  * Easing Callbacks
  *----------------*/

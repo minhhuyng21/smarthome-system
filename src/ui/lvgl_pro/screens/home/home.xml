@@ -59,6 +59,7 @@
 					ref_value="0"
 				/>
 			</lv_label>
+			<event_cb callback="on_relay_toggled" />
 		</lv_button>
 	</view>
 </screen>

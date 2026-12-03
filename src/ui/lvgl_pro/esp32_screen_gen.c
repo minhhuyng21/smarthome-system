@@ -141,6 +141,7 @@ void esp32_screen_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "light_status", light_status);
 
     /* Register callbacks */
+    lv_xml_register_event_cb(NULL, "on_relay_toggled", on_relay_toggled);
 
     /* Register easing callbacks */
 #endif
@@ -176,6 +177,13 @@ bool esp32_screen_check_target(uint32_t target)
 }
 
 /* Callbacks */
+#if defined(LV_EDITOR_PREVIEW)
+void __attribute__((weak)) on_relay_toggled(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    LV_LOG("on_relay_toggled was called\n");
+}
+#endif
 
 /**********************
  *   STATIC FUNCTIONS
