@@ -1,6 +1,14 @@
 #pragma once
 #include <stdint.h>
 
+typedef enum {
+    MSG_SET = 1,
+    MSG_STATE = 2
+} MsgType;
+
 typedef struct __attribute__((packed)) {
-    uint8_t state;  // 0 = tắt, 1 = bật
-} relay_cmd_t;
+    uint8_t type;
+    uint8_t nodeId;
+    uint8_t channel;
+    uint8_t value;
+} Msg;

@@ -1,0 +1,154 @@
+<component>
+	<api>
+		<prop name="index" type="int" default="0" />
+		<prop name="key" type="string" default="" />
+		<prop name="title" type="string" default="Card" />
+		<prop name="stat" type="string" default="" />
+		<prop name="desc" type="string" default="" />
+		<prop name="tag" type="string" default="ACTIVE 01/04" />
+	</api>
+
+	<styles>
+		<style
+			name="s_card"
+			bg_color="{c_teal}"
+			bg_opa="255"
+			radius="14"
+			border_width="0"
+			pad_all="0"
+		>
+			<transition props="opa translate_y" duration="200" />
+		</style>
+		<!-- Luc cham: toi nhe di va nhun xuong 2px (khong can mau moi) -->
+		<style name="s_card_pressed" opa="190" translate_y="2">
+			<transition props="opa translate_y" duration="80" />
+		</style>
+		<style
+			name="s_orange"
+			bg_color="{c_accent}"
+			bg_opa="0"
+			radius="14"
+			border_width="0"
+		/>
+		<style name="s_group" bg_opa="0" border_width="0" pad_all="0" opa="0" />
+		<style
+			name="s_strip_txt"
+			text_color="{c_strip_txt}"
+			text_font="font_14"
+		/>
+		<style name="s_big_small" text_color="{c_ink}" text_font="font_14" />
+		<style name="s_big_title" text_color="{c_ink}" text_font="font_28" />
+	</styles>
+
+	<animations>
+		<!-- Thanh mong 34 -> the lon 110 (4 the vua khung cao 230 cua man Settings) -->
+		<timeline name="tl_active">
+			<animation
+				prop="height"
+				target="self"
+				start="34"
+				end="110"
+				duration="400"
+			/>
+			<animation
+				prop="bg_opa"
+				target="orange"
+				start="0"
+				end="255"
+				duration="400"
+			/>
+			<animation
+				prop="opa"
+				target="strip_title"
+				start="255"
+				end="0"
+				duration="200"
+			/>
+			<animation
+				prop="opa"
+				target="strip_stat"
+				start="255"
+				end="0"
+				duration="200"
+			/>
+			<animation
+				prop="opa"
+				target="big"
+				start="0"
+				end="255"
+				duration="250"
+				delay="150"
+			/>
+		</timeline>
+	</animations>
+
+	<view extends="lv_obj" width="100%" height="34" scrollable="false">
+		<style name="s_card" />
+		<style name="s_card_pressed" selector="pressed" />
+
+		<lv_obj
+			name="orange"
+			width="100%"
+			height="100%"
+			clickable="false"
+			scrollable="false"
+		>
+			<style name="s_orange" />
+		</lv_obj>
+
+		<!-- Dang la thanh mong -->
+		<lv_label name="strip_title" x="14" y="8" text="$title">
+			<style name="s_strip_txt" />
+		</lv_label>
+		<lv_label
+			name="strip_stat"
+			align="top_right"
+			x="-14"
+			y="8"
+			text="$stat"
+		>
+			<style name="s_strip_txt" />
+		</lv_label>
+
+		<!-- Dang la the lon (110 cao): tag trai-tren, hint phai-tren, tieu de giua, desc/stat o day -->
+		<lv_obj
+			name="big"
+			width="100%"
+			height="100%"
+			clickable="false"
+			scrollable="false"
+		>
+			<style name="s_group" />
+			<lv_label x="16" y="12" text="$tag">
+				<style name="s_big_small" />
+			</lv_label>
+			<lv_label align="top_right" x="-16" y="12" text="TAP TO OPEN">
+				<style name="s_big_small" />
+			</lv_label>
+			<lv_label x="16" y="34" text="$title">
+				<style name="s_big_title" />
+			</lv_label>
+			<lv_label align="bottom_left" x="16" y="-14" text="$desc">
+				<style name="s_big_small" />
+			</lv_label>
+			<lv_label align="bottom_right" x="-16" y="-14" text="$stat">
+				<style name="s_big_small" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- Cham the nay -> no thanh the dang chon. Khong con can ham C. -->
+		<set_subject_event subject="subject_active" value="{index}" />
+
+		<play_timeline_event
+			timeline="tl_active"
+			target="self"
+			trigger="{subject_active == index}"
+		/>
+		<play_timeline_event
+			timeline="tl_active"
+			target="self"
+			trigger="{subject_active != index}"
+			reverse="true"
+		/>
+	</view>
+</component>

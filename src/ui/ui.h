@@ -5,7 +5,8 @@
 extern "C" {
 #endif
 
-void on_relay_toggled(lv_event_t *e);
+void ui_bind_controls(void);
+void ui_set_light(uint8_t id, bool on);
 
 #ifdef __cplusplus
 }

@@ -53,11 +53,19 @@ static uint32_t esp32_screen_target = ESP32_SCREEN_COMPILE_TARGET;
  *  Permanent screens
  *-------------------*/
 
+lv_obj_t * home = NULL;
+lv_obj_t * settings = NULL;
+
 /*----------------
  * Fonts
  *----------------*/
 
-
+lv_font_t * font_14;
+extern lv_font_t font_14_data;
+lv_font_t * font_20;
+extern lv_font_t font_20_data;
+lv_font_t * font_28;
+extern lv_font_t font_28_data;
 
 /*----------------
  * Images
@@ -73,7 +81,9 @@ static uint32_t esp32_screen_target = ESP32_SCREEN_COMPILE_TARGET;
  * Subjects
  *----------------*/
 
-lv_subject_t * light_status;
+lv_subject_t * subject_active;
+lv_subject_t * subject_living_on;
+lv_subject_t * subject_bedroom_on;
 
 /**********************
  *      MACROS
@@ -101,8 +111,30 @@ void esp32_screen_init_gen(const char * asset_path)
      * Fonts
      *----------------*/
 
+    /* Targets: any */
 
+    #if ESP32_SCREEN_CHECK_COMPILE_TARGET(ESP32_SCREEN_TARGET_ALL)
+    if (esp32_screen_check_target(ESP32_SCREEN_TARGET_ALL)) {
+        if (!font_14) {
+            /* font_14 */
+            /* get font 'font_14' from a C array */
+            font_14 = &font_14_data;
 
+        }
+        if (!font_20) {
+            /* font_20 */
+            /* get font 'font_20' from a C array */
+            font_20 = &font_20_data;
+
+        }
+        if (!font_28) {
+            /* font_28 */
+            /* get font 'font_28' from a C array */
+            font_28 = &font_28_data;
+
+        }
+    }
+    #endif
 
     /*----------------
      * Images
@@ -117,10 +149,16 @@ void esp32_screen_init_gen(const char * asset_path)
     /*----------------
      * Subjects
      *----------------*/
-    light_status = lv_subject_create(LV_SUBJECT_TYPE_INT);
-    lv_subject_set_min_value_int(light_status, 0);
-    lv_subject_set_max_value_int(light_status, 1);
-    lv_subject_set_int(light_status, 0);
+    subject_active = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_int(subject_active, 0);
+    subject_living_on = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_living_on, 0);
+    lv_subject_set_max_value_int(subject_living_on, 1);
+    lv_subject_set_int(subject_living_on, 1);
+    subject_bedroom_on = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_bedroom_on, 0);
+    lv_subject_set_max_value_int(subject_bedroom_on, 1);
+    lv_subject_set_int(subject_bedroom_on, 0);
 
     /*----------------
      * Translations
@@ -134,14 +172,23 @@ void esp32_screen_init_gen(const char * asset_path)
 #if defined(LV_USE_XML) && LV_USE_XML
     /* Register widgets */
 
+    /* Check all fonts / default if needed. This prevents fonts that are used in one target but
+       defined in another from causing assertion failures during rendering of the Preview. */
+    check_font(&font_14, "font_14");
+    check_font(&font_20, "font_20");
+    check_font(&font_28, "font_28");
 
     /* Register fonts */
+    lv_xml_register_font(NULL, "font_14", font_14);
+    lv_xml_register_font(NULL, "font_20", font_20);
+    lv_xml_register_font(NULL, "font_28", font_28);
 
     /* Register subjects */
-    lv_xml_register_subject(NULL, "light_status", light_status);
+    lv_xml_register_subject(NULL, "subject_active", subject_active);
+    lv_xml_register_subject(NULL, "subject_living_on", subject_living_on);
+    lv_xml_register_subject(NULL, "subject_bedroom_on", subject_bedroom_on);
 
     /* Register callbacks */
-    lv_xml_register_event_cb(NULL, "on_relay_toggled", on_relay_toggled);
 
     /* Register easing callbacks */
 #endif
@@ -158,6 +205,12 @@ void esp32_screen_init_gen(const char * asset_path)
      *-------------------*/
     /* If XML is enabled it's assumed that the permanent screens are created
      * manually from XML using lv_xml_create() */
+    /* Create all the permanent screens first so that they can reference each other */
+    home = lv_obj_create(NULL);
+    settings = lv_obj_create(NULL);
+
+    home_create();
+    settings_create();
 #endif
 }
 
@@ -177,13 +230,6 @@ bool esp32_screen_check_target(uint32_t target)
 }
 
 /* Callbacks */
-#if defined(LV_EDITOR_PREVIEW)
-void __attribute__((weak)) on_relay_toggled(lv_event_t * e)
-{
-    LV_UNUSED(e);
-    LV_LOG("on_relay_toggled was called\n");
-}
-#endif
 
 /**********************
  *   STATIC FUNCTIONS

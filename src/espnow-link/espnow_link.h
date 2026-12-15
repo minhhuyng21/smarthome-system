@@ -9,3 +9,6 @@ bool espnow_link_send_relay(bool on);
 
 // Call from loop(): prints the real delivery result outside the WiFi task.
 void espnow_link_poll();
+
+typedef void (*espnow_state_cb_t)(bool on);
+void espnow_link_set_state_callback(espnow_state_cb_t cb);

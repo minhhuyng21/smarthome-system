@@ -1,0 +1,111 @@
+<screen permanent="true">
+	<styles>
+		<style
+			name="s_bg"
+			bg_color="{c_screen}"
+			bg_opa="255"
+			pad_all="0"
+			border_width="0"
+		/>
+		<style name="s_status" text_color="{c_dim}" text_font="font_14" />
+		<style name="s_t14" text_color="{c_strip_txt}" text_font="font_14" />
+		<style name="s_t28" text_color="{c_strip_txt}" text_font="font_28" />
+		<style
+			name="s_stack"
+			bg_opa="0"
+			border_width="0"
+			pad_all="0"
+			pad_row="6"
+		/>
+		<style
+			name="s_btn"
+			bg_color="{c_teal}"
+			bg_opa="255"
+			radius="14"
+			border_width="0"
+			pad_all="0"
+		>
+			<transition props="opa translate_y" duration="200" />
+		</style>
+		<style name="s_btn_pressed" opa="190" translate_y="2">
+			<transition props="opa translate_y" duration="80" />
+		</style>
+	</styles>
+
+	<view>
+		<style name="s_bg" />
+
+		<!-- Header giong man Home de hai man nhin cung mot he thong -->
+		<lv_label x="16" y="10" text="ESP-HUB 192.168.1.42">
+			<style name="s_status" />
+		</lv_label>
+
+		<lv_label x="16" y="30" text="Settings">
+			<style name="s_t28" />
+		</lv_label>
+		<lv_obj
+			align="top_right"
+			x="-16"
+			y="30"
+			width="112"
+			height="32"
+			scrollable="false"
+		>
+			<style name="s_btn" />
+			<style name="s_btn_pressed" selector="pressed" />
+			<screen_load_event
+				screen="home"
+				anim_type="move_right"
+				duration="300"
+			/>
+			<lv_label align="center" text="&lt; Home">
+				<style name="s_t14" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- 4 the: cao 110 + 3 x 34 + 3 khoang 6 = 230, khop voi luoi cua Home (74..304) -->
+		<lv_obj
+			name="stack"
+			x="16"
+			y="74"
+			width="448"
+			height="230"
+			flex_flow="column"
+			scrollable="false"
+		>
+			<style name="s_stack" />
+			<home_card
+				index="0"
+				key="light"
+				title="Light"
+				stat="1/3 ON"
+				desc="2 rooms - tap to switch"
+				tag="ACTIVE 01/04"
+			/>
+			<home_card
+				index="1"
+				key="wifi"
+				title="Wifi setup"
+				stat="CONNECTED"
+				desc="scan 2 QR to set up"
+				tag="ACTIVE 02/04"
+			/>
+			<home_card
+				index="2"
+				key="node"
+				title="Nodes"
+				stat="1 ONLINE"
+				desc="ESP-NOW - ch 6"
+				tag="ACTIVE 03/04"
+			/>
+			<home_card
+				index="3"
+				key="sys"
+				title="System"
+				stat="v0.1"
+				desc="HomeKit paired"
+				tag="ACTIVE 04/04"
+			/>
+		</lv_obj>
+	</view>
+</screen>

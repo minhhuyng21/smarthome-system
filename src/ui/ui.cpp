@@ -1,19 +1,24 @@
-#include <Arduino.h>
 #include "ui.h"
+#include "lvgl_pro/esp32_screen.h"
+#include "espnow-link/light_model.h"
 
-bool espnow_link_send_relay(bool on);
+static bool s_syncing_light_state = false;
 
-void on_relay_toggled(lv_event_t *e) {
-  // Runs inside lv_timer_handler(), on the LVGL thread.
-  lv_obj_t *btn = (lv_obj_t *)lv_event_get_target(e);
+static void on_living_state_changed(lv_observer_t *, lv_subject_t *subject) {
+  if (s_syncing_light_state) return;
+  light_set(0, lv_subject_get_int(subject) != 0);
+}
 
-  // The button is checkable; the XML already toggled its state
-  // (subject_toggle_event runs before this callback).
-  bool on = lv_obj_has_state(btn, LV_STATE_CHECKED);
+void ui_bind_controls(void) {
+  s_syncing_light_state = true;
+  lv_subject_add_observer(subject_living_on, on_living_state_changed, nullptr);
+  s_syncing_light_state = false;
+}
 
-  // true only means "queued". The real result is reported by
-  // espnow_link_poll() from loop().
-  bool queued = espnow_link_send_relay(on);
+void ui_set_light(uint8_t id, bool on) {
+  if (id != 0) return;
 
-  Serial.printf("[ui] relay -> %s (queued=%d)\n", on ? "ON" : "OFF", queued);
+  s_syncing_light_state = true;
+  lv_subject_set_int(subject_living_on, on);
+  s_syncing_light_state = false;
 }
