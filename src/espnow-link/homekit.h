@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
 
-void homekit_begin();                         // goi trong setup(), SAU espnow_link_init()
-void homekit_set_state(uint8_t id, bool on);  // goi khi node bao trang thai that
+void homekit_begin();                         
+void homekit_set_state(uint8_t id, bool on);  // call when node state changes
+void homekit_sync_ui(); // call in setup() to sync UI with HomeKit state

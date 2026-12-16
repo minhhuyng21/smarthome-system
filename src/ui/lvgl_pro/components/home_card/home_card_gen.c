@@ -71,7 +71,8 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
     static lv_style_t s_card_pressed;
     static lv_style_t s_orange;
     static lv_style_t s_group;
-    static lv_style_t s_strip_txt;
+    static lv_style_t s_strip_title;
+    static lv_style_t s_strip_stat;
     static lv_style_t s_big_small;
     static lv_style_t s_big_title;
 
@@ -89,16 +90,17 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
         lv_style_init(&s_card_pressed);
         lv_style_init(&s_orange);
         lv_style_init(&s_group);
-        lv_style_init(&s_strip_txt);
+        lv_style_init(&s_strip_title);
+        lv_style_init(&s_strip_stat);
         lv_style_init(&s_big_small);
         lv_style_init(&s_big_title);
 
         lv_style_set_bg_color(&s_card, C_TEAL);
         lv_style_set_bg_opa(&s_card, 255);
-        lv_style_set_radius(&s_card, 14);
+        lv_style_set_radius(&s_card, 20);
         lv_style_set_border_width(&s_card, 0);
         lv_style_set_pad_all(&s_card, 0);
-        lv_style_transition_dsc_init(&s_card_trans_dsc, s_card_trans_props, lv_anim_path_linear, 200, 0, NULL);
+        lv_style_transition_dsc_init(&s_card_trans_dsc, s_card_trans_props, lv_anim_path_linear, 180, 0, NULL);
         lv_style_set_transition(&s_card, &s_card_trans_dsc);
         lv_style_set_opa(&s_card_pressed, 190);
         lv_style_set_translate_y(&s_card_pressed, 2);
@@ -106,14 +108,16 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
         lv_style_set_transition(&s_card_pressed, &s_card_pressed_trans_dsc);
         lv_style_set_bg_color(&s_orange, C_ACCENT);
         lv_style_set_bg_opa(&s_orange, 0);
-        lv_style_set_radius(&s_orange, 14);
+        lv_style_set_radius(&s_orange, 20);
         lv_style_set_border_width(&s_orange, 0);
         lv_style_set_bg_opa(&s_group, 0);
         lv_style_set_border_width(&s_group, 0);
         lv_style_set_pad_all(&s_group, 0);
         lv_style_set_opa(&s_group, 0);
-        lv_style_set_text_color(&s_strip_txt, C_STRIP_TXT);
-        lv_style_set_text_font(&s_strip_txt, font_14);
+        lv_style_set_text_color(&s_strip_title, C_STRIP_TXT);
+        lv_style_set_text_font(&s_strip_title, font_14);
+        lv_style_set_text_color(&s_strip_stat, C_DIM);
+        lv_style_set_text_font(&s_strip_stat, font_14);
         lv_style_set_text_color(&s_big_small, C_INK);
         lv_style_set_text_font(&s_big_small, font_14);
         lv_style_set_text_color(&s_big_title, C_INK);
@@ -136,7 +140,7 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
         lv_obj_set_name_static(lv_obj_0, "home_card_#");
         lv_obj_add_event_cb(lv_obj_0, home_card_get_instance_cb, home_card_get_instance_event, inst);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 34);
+        lv_obj_set_height(lv_obj_0, 36);
         lv_obj_set_scrollable(lv_obj_0, false);
 
         lv_obj_add_style(lv_obj_0, &s_card, 0);
@@ -151,18 +155,19 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
 
         lv_obj_t * strip_title = lv_label_create(lv_obj_0);
         lv_obj_set_name(strip_title, "strip_title");
-        lv_obj_set_x(strip_title, 14);
-        lv_obj_set_y(strip_title, 8);
+        lv_obj_set_align(strip_title, LV_ALIGN_LEFT_MID);
+        lv_obj_set_x(strip_title, 18);
+        lv_obj_set_y(strip_title, 0);
         lv_label_set_text(strip_title, title);
-        lv_obj_add_style(strip_title, &s_strip_txt, 0);
+        lv_obj_add_style(strip_title, &s_strip_title, 0);
 
         lv_obj_t * strip_stat = lv_label_create(lv_obj_0);
         lv_obj_set_name(strip_stat, "strip_stat");
-        lv_obj_set_align(strip_stat, LV_ALIGN_TOP_RIGHT);
-        lv_obj_set_x(strip_stat, -14);
-        lv_obj_set_y(strip_stat, 8);
+        lv_obj_set_align(strip_stat, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_x(strip_stat, -18);
+        lv_obj_set_y(strip_stat, 0);
         lv_label_set_text(strip_stat, stat);
-        lv_obj_add_style(strip_stat, &s_strip_txt, 0);
+        lv_obj_add_style(strip_stat, &s_strip_stat, 0);
 
         lv_obj_t * big = lv_obj_create(lv_obj_0);
         lv_obj_set_name(big, "big");
@@ -172,37 +177,24 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
         lv_obj_set_scrollable(big, false);
         lv_obj_add_style(big, &s_group, 0);
         lv_obj_t * lv_label_0 = lv_label_create(big);
-        lv_obj_set_x(lv_label_0, 16);
-        lv_obj_set_y(lv_label_0, 12);
-        lv_label_set_text(lv_label_0, tag);
-        lv_obj_add_style(lv_label_0, &s_big_small, 0);
+        lv_obj_set_x(lv_label_0, 18);
+        lv_obj_set_y(lv_label_0, 20);
+        lv_label_set_text(lv_label_0, title);
+        lv_obj_add_style(lv_label_0, &s_big_title, 0);
 
         lv_obj_t * lv_label_1 = lv_label_create(big);
-        lv_obj_set_align(lv_label_1, LV_ALIGN_TOP_RIGHT);
-        lv_obj_set_x(lv_label_1, -16);
-        lv_obj_set_y(lv_label_1, 12);
-        lv_label_set_text(lv_label_1, "TAP TO OPEN");
+        lv_obj_set_align(lv_label_1, LV_ALIGN_BOTTOM_LEFT);
+        lv_obj_set_x(lv_label_1, 18);
+        lv_obj_set_y(lv_label_1, -18);
+        lv_label_set_text(lv_label_1, desc);
         lv_obj_add_style(lv_label_1, &s_big_small, 0);
 
         lv_obj_t * lv_label_2 = lv_label_create(big);
-        lv_obj_set_x(lv_label_2, 16);
-        lv_obj_set_y(lv_label_2, 34);
-        lv_label_set_text(lv_label_2, title);
-        lv_obj_add_style(lv_label_2, &s_big_title, 0);
-
-        lv_obj_t * lv_label_3 = lv_label_create(big);
-        lv_obj_set_align(lv_label_3, LV_ALIGN_BOTTOM_LEFT);
-        lv_obj_set_x(lv_label_3, 16);
-        lv_obj_set_y(lv_label_3, -14);
-        lv_label_set_text(lv_label_3, desc);
-        lv_obj_add_style(lv_label_3, &s_big_small, 0);
-
-        lv_obj_t * lv_label_4 = lv_label_create(big);
-        lv_obj_set_align(lv_label_4, LV_ALIGN_BOTTOM_RIGHT);
-        lv_obj_set_x(lv_label_4, -16);
-        lv_obj_set_y(lv_label_4, -14);
-        lv_label_set_text(lv_label_4, stat);
-        lv_obj_add_style(lv_label_4, &s_big_small, 0);
+        lv_obj_set_align(lv_label_2, LV_ALIGN_BOTTOM_RIGHT);
+        lv_obj_set_x(lv_label_2, -18);
+        lv_obj_set_y(lv_label_2, -18);
+        lv_label_set_text(lv_label_2, stat);
+        lv_obj_add_style(lv_label_2, &s_big_small, 0);
 
         lv_obj_add_event_cb(lv_obj_0, home_card_set_subject_cb, LV_EVENT_CLICKED, inst);
         if(home_card_play_timeline_event_trigger_code == 0) home_card_play_timeline_event_trigger_code = lv_event_register_id();
@@ -269,8 +261,8 @@ static lv_anim_timeline_t * timeline_tl_active_create(lv_obj_t * obj)
     lv_anim_init(&a);
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
     lv_anim_set_var(&a, obj);
-    lv_anim_set_values(&a, 34, 110);
-    lv_anim_set_duration(&a, 400);
+    lv_anim_set_values(&a, 36, 108);
+    lv_anim_set_duration(&a, 320);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
     lv_anim_timeline_add(at, 0, &a);
 
@@ -279,7 +271,7 @@ static lv_anim_timeline_t * timeline_tl_active_create(lv_obj_t * obj)
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
     lv_anim_set_var(&a, lv_obj_find_by_name(obj, "orange"));
     lv_anim_set_values(&a, 0, 255);
-    lv_anim_set_duration(&a, 400);
+    lv_anim_set_duration(&a, 320);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
     lv_anim_timeline_add(at, 0, &a);
 
@@ -288,7 +280,7 @@ static lv_anim_timeline_t * timeline_tl_active_create(lv_obj_t * obj)
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
     lv_anim_set_var(&a, lv_obj_find_by_name(obj, "strip_title"));
     lv_anim_set_values(&a, 255, 0);
-    lv_anim_set_duration(&a, 200);
+    lv_anim_set_duration(&a, 150);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
     lv_anim_timeline_add(at, 0, &a);
 
@@ -297,7 +289,7 @@ static lv_anim_timeline_t * timeline_tl_active_create(lv_obj_t * obj)
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
     lv_anim_set_var(&a, lv_obj_find_by_name(obj, "strip_stat"));
     lv_anim_set_values(&a, 255, 0);
-    lv_anim_set_duration(&a, 200);
+    lv_anim_set_duration(&a, 150);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
     lv_anim_timeline_add(at, 0, &a);
 
@@ -306,9 +298,9 @@ static lv_anim_timeline_t * timeline_tl_active_create(lv_obj_t * obj)
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
     lv_anim_set_var(&a, lv_obj_find_by_name(obj, "big"));
     lv_anim_set_values(&a, 0, 255);
-    lv_anim_set_duration(&a, 250);
+    lv_anim_set_duration(&a, 200);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
-    lv_anim_timeline_add(at, 150, &a);
+    lv_anim_timeline_add(at, 120, &a);
 
     return at;
 }

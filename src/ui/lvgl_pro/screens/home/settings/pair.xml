@@ -1,0 +1,157 @@
+<screen permanent="true">
+	<styles>
+		<style
+			name="s_bg"
+			bg_color="{c_screen}"
+			bg_opa="255"
+			pad_all="0"
+			border_width="0"
+		/>
+		<style name="s_t14" text_color="{c_strip_txt}" text_font="font_14" />
+		<style name="s_dim" text_color="{c_dim}" text_font="font_14" />
+		<style name="s_t28" text_color="{c_strip_txt}" text_font="font_28" />
+		<style name="s_code" text_color="{c_accent}" text_font="font_28" />
+		<style
+			name="s_btn"
+			bg_color="{c_teal}"
+			bg_opa="255"
+			radius="14"
+			border_width="0"
+			pad_all="0"
+		/>
+		<style name="s_btn_pressed" opa="190" translate_y="2" />
+		<!-- Nhom trong suot, chi de an/hien ca cum -->
+		<style name="s_group" bg_opa="0" border_width="0" pad_all="0" />
+	</styles>
+
+	<view>
+		<style name="s_bg" />
+
+		<!-- Header: giong wifi_setup -->
+		<lv_label x="16" y="20" text="Pair HomeKit">
+			<style name="s_t28" />
+		</lv_label>
+		<lv_obj
+			align="top_right"
+			x="-16"
+			y="20"
+			width="112"
+			height="32"
+			scrollable="false"
+		>
+			<style name="s_btn" />
+			<style name="s_btn_pressed" selector="pressed" />
+			<screen_load_event
+				screen="settings"
+				anim_type="move_right"
+				duration="300"
+			/>
+			<lv_label align="center" text="&lt; Back">
+				<style name="s_t14" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- Trang thai 1: cho pair -> hien QR + setup code -->
+		<lv_obj
+			x="0"
+			y="64"
+			width="480"
+			height="200"
+			scrollable="false"
+			clickable="false"
+			hidden="{subject_hk_state != 1}"
+		>
+			<style name="s_group" />
+
+			<!-- QR: firmware ghi payload vao subject_hk_qr -->
+			<lv_qrcode
+				x="40"
+				y="10"
+				size="160"
+				dark_color="0x000000"
+				light_color="0xffffff"
+				quiet_zone="true"
+				data="{subject_hk_qr}"
+			/>
+
+			<lv_label x="232" y="16" text="Setup code">
+				<style name="s_dim" />
+			</lv_label>
+			<lv_label x="232" y="40" text="{subject_hk_code}">
+				<style name="s_code" />
+			</lv_label>
+
+			<lv_label x="232" y="96" text="1. Open Home app">
+				<style name="s_t14" />
+			</lv_label>
+			<lv_label x="232" y="118" text="2. Tap + > Add Accessory">
+				<style name="s_t14" />
+			</lv_label>
+			<lv_label x="232" y="140" text="3. Scan QR or enter code">
+				<style name="s_t14" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- Trang thai 2: da pair -->
+		<lv_obj
+			x="0"
+			y="64"
+			width="480"
+			height="200"
+			scrollable="false"
+			clickable="false"
+			hidden="{subject_hk_state != 2}"
+		>
+			<style name="s_group" />
+			<lv_label align="center" x="0" y="-16" text="Paired">
+				<style name="s_code" />
+			</lv_label>
+			<lv_label
+				align="center"
+				x="0"
+				y="20"
+				text="Control your lights in Apple Home"
+			>
+				<style name="s_dim" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- Trang thai 0 / 3: chua co WiFi hoac dang ket noi -->
+		<lv_obj
+			x="0"
+			y="64"
+			width="480"
+			height="200"
+			scrollable="false"
+			clickable="false"
+			hidden="{subject_hk_state == 1 OR subject_hk_state == 2}"
+		>
+			<style name="s_group" />
+			<lv_label
+				align="center"
+				x="0"
+				y="-16"
+				text="{subject_hk_state == 3 ? 'Connecting to WiFi...' : 'WiFi not set up'}"
+			>
+				<style name="s_t28" />
+			</lv_label>
+			<lv_label
+				align="center"
+				x="0"
+				y="20"
+				text="{subject_hk_state == 3 ? 'Please wait' : 'Go to Settings > Wifi setup first'}"
+			>
+				<style name="s_dim" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- Dong trang thai cuoi man hinh -->
+		<lv_label
+			align="bottom_mid"
+			y="-20"
+			text="{subject_hk_state == 1 ? 'Waiting for iPhone...' : (subject_hk_state == 2 ? 'HomeKit: paired' : 'HomeKit: offline')}"
+		>
+			<style name="s_dim" />
+		</lv_label>
+	</view>
+</screen>

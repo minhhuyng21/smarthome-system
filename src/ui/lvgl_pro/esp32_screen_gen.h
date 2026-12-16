@@ -50,12 +50,12 @@ bool esp32_screen_check_target(uint32_t target);
 
 #define ESP32_SCREEN_CHECK_COMPILE_TARGET(target) (ESP32_SCREEN_COMPILE_TARGET & (target) ? 1 : 0)
 
-#define C_SCREEN (lv_color_hex(0x000000))
-#define C_ACCENT (lv_color_hex(0xe5845f))
-#define C_TEAL (lv_color_hex(0x030991))
-#define C_INK (lv_color_hex(0x2a1209))
-#define C_STRIP_TXT (lv_color_hex(0xcdeee4))
-#define C_DIM (lv_color_hex(0x7fa89c))
+#define C_SCREEN (lv_color_hex(0xffffff))
+#define C_ACCENT (lv_color_hex(0x042080))
+#define C_TEAL (lv_color_hex(0xdbe4f3))
+#define C_INK (lv_color_hex(0xffffff))
+#define C_STRIP_TXT (lv_color_hex(0x061233))
+#define C_DIM (lv_color_hex(0x2f4a8a))
 
 
 #ifndef LV_XML_EVAL_STRING_BUF_SIZE
@@ -90,7 +90,9 @@ static inline int32_t esp32_screen_style_transition_bezier_path_helper(const lv_
  *------------------*/
 
 extern lv_obj_t * home;
+extern lv_obj_t * pair;
 extern lv_obj_t * settings;
+extern lv_obj_t * wifi_setup;
 
 /*----------------
  * Global styles
@@ -117,8 +119,11 @@ extern lv_font_t * font_28;
  *----------------*/
 
 extern lv_subject_t * subject_active;
-extern lv_subject_t * subject_living_on;
-extern lv_subject_t * subject_bedroom_on;
+extern lv_subject_t * subject_light1_on;
+extern lv_subject_t * subject_light2_on;
+extern lv_subject_t * subject_hk_state;
+extern lv_subject_t * subject_hk_code;
+extern lv_subject_t * subject_hk_qr;
 
 /**********************
  * GLOBAL PROTOTYPES
@@ -149,7 +154,9 @@ void esp32_screen_init_gen(const char * asset_path);
 /*Include all the widgets, components and screens of this library*/
 #include "components/home_card/home_card_gen.h"
 #include "screens/home/home_gen.h"
+#include "screens/home/settings/pair_gen.h"
 #include "screens/home/settings/settings_gen.h"
+#include "screens/home/settings/wifi_setup_gen.h"
 
 #ifdef __cplusplus
 } /*extern "C"*/

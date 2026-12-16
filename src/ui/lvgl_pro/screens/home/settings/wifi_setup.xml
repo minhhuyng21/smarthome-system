@@ -1,0 +1,93 @@
+<screen permanent="true">
+	<styles>
+		<style
+			name="s_bg"
+			bg_color="{c_screen}"
+			bg_opa="255"
+			pad_all="0"
+			border_width="0"
+		/>
+		<style name="s_t14" text_color="{c_strip_txt}" text_font="font_14" />
+		<style name="s_dim" text_color="{c_dim}" text_font="font_14" />
+		<style name="s_t28" text_color="{c_strip_txt}" text_font="font_28" />
+		<style
+			name="s_btn"
+			bg_color="{c_teal}"
+			bg_opa="255"
+			radius="14"
+			border_width="0"
+			pad_all="0"
+		/>
+		<style name="s_btn_pressed" opa="190" translate_y="2" />
+	</styles>
+
+	<view>
+		<style name="s_bg" />
+
+		<lv_label x="16" y="20" text="WiFi Setup">
+			<style name="s_t28" />
+		</lv_label>
+		<lv_obj
+			align="top_right"
+			x="-16"
+			y="20"
+			width="112"
+			height="32"
+			scrollable="false"
+		>
+			<style name="s_btn" />
+			<style name="s_btn_pressed" selector="pressed" />
+			<screen_load_event
+				screen="settings"
+				anim_type="move_right"
+				duration="300"
+			/>
+			<lv_label align="center" text="&lt; Back">
+				<style name="s_t14" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- QR 1: vao WiFi cua man hinh. Mau phai dat truoc data -->
+		<lv_qrcode
+			x="55"
+			y="70"
+			size="140"
+			dark_color="0x000000"
+			light_color="0xffffff"
+			quiet_zone="true"
+			data="WIFI:T:WPA;S:ESP-Screen-Setup;P:espscreen;;"
+		/>
+		<lv_label x="55" y="218" text="Join ESP-wifi">
+			<style name="s_dim" />
+		</lv_label>
+
+		<!-- QR 2: mo trang cau hinh -->
+		<lv_qrcode
+			x="285"
+			y="70"
+			size="140"
+			dark_color="0x000000"
+			light_color="0xffffff"
+			quiet_zone="true"
+			data="http://192.168.4.1"
+		/>
+		<lv_label x="285" y="218" text="Open 192.168.4.1">
+			<style name="s_dim" />
+		</lv_label>
+
+		<lv_obj
+			name="btn_start"
+			align="bottom_mid"
+			y="-16"
+			width="240"
+			height="44"
+			scrollable="false"
+		>
+			<style name="s_btn" />
+			<style name="s_btn_pressed" selector="pressed" />
+			<lv_label align="center" text="START SETUP">
+				<style name="s_t14" />
+			</lv_label>
+		</lv_obj>
+	</view>
+</screen>

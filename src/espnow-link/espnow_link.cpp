@@ -22,10 +22,8 @@ static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int le
 static void on_recv(const uint8_t *src, const uint8_t *data, int len)
 {
 #endif
-  // Chạy trong task WiFi: chỉ đẩy vào queue, không gọi lv_* ở đây.
   if (len != sizeof(Msg)) return;
-  if (memcmp(src, RECEIVER_MAC, 6) != 0) return;   // chỉ nhận từ node của mình
-
+  if (memcmp(src, RECEIVER_MAC, 6) != 0) return;  
   Msg message;
   memcpy(&message, data, sizeof(message));
   if (message.type != MSG_STATE ||
@@ -49,7 +47,6 @@ static void on_sent(const wifi_tx_info_t *info, esp_now_send_status_t status)
 static void on_sent(const uint8_t *mac, esp_now_send_status_t status)
 #endif
 {
-  // Runs in the WiFi task: keep it tiny and never call lv_* here.
   s_last_ok = (status == ESP_NOW_SEND_SUCCESS);
   s_status_new = true;
 }
@@ -73,7 +70,7 @@ bool espnow_link_init() {
 
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, RECEIVER_MAC, 6);
-  peer.channel = ESPNOW_WIFI_CHANNEL;
+  peer.channel = 0;  
   peer.encrypt = false;
 
   s_ready = (esp_now_add_peer(&peer) == ESP_OK);
@@ -93,6 +90,14 @@ bool espnow_link_send_relay(bool on) {
 }
 
 void espnow_link_poll() {
+  static bool s_online = false;
+  bool online = (WiFi.status() == WL_CONNECTED);
+  if (online && !s_online) {
+    WiFi.setSleep(false);
+    Serial.printf("[espnow] WiFi up, channel = %d\n", (int)WiFi.channel());
+  }
+  s_online = online;
+
   if (s_status_new) {
     s_status_new = false;
     Serial.printf("[espnow] delivery %s\n", s_last_ok ? "OK" : "FAILED");

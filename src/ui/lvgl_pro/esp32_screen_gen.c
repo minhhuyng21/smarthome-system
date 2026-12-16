@@ -54,7 +54,9 @@ static uint32_t esp32_screen_target = ESP32_SCREEN_COMPILE_TARGET;
  *-------------------*/
 
 lv_obj_t * home = NULL;
+lv_obj_t * pair = NULL;
 lv_obj_t * settings = NULL;
+lv_obj_t * wifi_setup = NULL;
 
 /*----------------
  * Fonts
@@ -82,8 +84,11 @@ extern lv_font_t font_28_data;
  *----------------*/
 
 lv_subject_t * subject_active;
-lv_subject_t * subject_living_on;
-lv_subject_t * subject_bedroom_on;
+lv_subject_t * subject_light1_on;
+lv_subject_t * subject_light2_on;
+lv_subject_t * subject_hk_state;
+lv_subject_t * subject_hk_code;
+lv_subject_t * subject_hk_qr;
 
 /**********************
  *      MACROS
@@ -151,14 +156,28 @@ void esp32_screen_init_gen(const char * asset_path)
      *----------------*/
     subject_active = lv_subject_create(LV_SUBJECT_TYPE_INT);
     lv_subject_set_int(subject_active, 0);
-    subject_living_on = lv_subject_create(LV_SUBJECT_TYPE_INT);
-    lv_subject_set_min_value_int(subject_living_on, 0);
-    lv_subject_set_max_value_int(subject_living_on, 1);
-    lv_subject_set_int(subject_living_on, 1);
-    subject_bedroom_on = lv_subject_create(LV_SUBJECT_TYPE_INT);
-    lv_subject_set_min_value_int(subject_bedroom_on, 0);
-    lv_subject_set_max_value_int(subject_bedroom_on, 1);
-    lv_subject_set_int(subject_bedroom_on, 0);
+    subject_light1_on = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_light1_on, 0);
+    lv_subject_set_max_value_int(subject_light1_on, 1);
+    lv_subject_set_int(subject_light1_on, 1);
+    subject_light2_on = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_light2_on, 0);
+    lv_subject_set_max_value_int(subject_light2_on, 1);
+    lv_subject_set_int(subject_light2_on, 0);
+    subject_hk_state = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_hk_state, 0);
+    lv_subject_set_max_value_int(subject_hk_state, 3);
+    lv_subject_set_int(subject_hk_state, 1);
+    static char subject_hk_code_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_hk_code_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_hk_code = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_hk_code, subject_hk_code_buf, subject_hk_code_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_hk_code, "210-12-008");
+    static char subject_hk_qr_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_hk_qr_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_hk_qr = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_hk_qr, subject_hk_qr_buf, subject_hk_qr_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_hk_qr, "X-HM://0023TFX2GESPS");
 
     /*----------------
      * Translations
@@ -185,8 +204,11 @@ void esp32_screen_init_gen(const char * asset_path)
 
     /* Register subjects */
     lv_xml_register_subject(NULL, "subject_active", subject_active);
-    lv_xml_register_subject(NULL, "subject_living_on", subject_living_on);
-    lv_xml_register_subject(NULL, "subject_bedroom_on", subject_bedroom_on);
+    lv_xml_register_subject(NULL, "subject_light1_on", subject_light1_on);
+    lv_xml_register_subject(NULL, "subject_light2_on", subject_light2_on);
+    lv_xml_register_subject(NULL, "subject_hk_state", subject_hk_state);
+    lv_xml_register_subject(NULL, "subject_hk_code", subject_hk_code);
+    lv_xml_register_subject(NULL, "subject_hk_qr", subject_hk_qr);
 
     /* Register callbacks */
 
@@ -207,10 +229,14 @@ void esp32_screen_init_gen(const char * asset_path)
      * manually from XML using lv_xml_create() */
     /* Create all the permanent screens first so that they can reference each other */
     home = lv_obj_create(NULL);
+    pair = lv_obj_create(NULL);
     settings = lv_obj_create(NULL);
+    wifi_setup = lv_obj_create(NULL);
 
     home_create();
+    pair_create();
     settings_create();
+    wifi_setup_create();
 #endif
 }
 

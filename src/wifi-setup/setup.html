@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!--
+  ESP Screen - WiFi setup page (opened at http://192.168.4.1)
+  Edit this file freely to upgrade the page.
+  Keep: form action="/save" method="POST", and the field names "ssid" and "pwd"
+  (wifi_setup.cpp reads them).
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP Screen WiFi</title>
+</head>
+<body>
+  <h2>ESP Screen WiFi setup</h2>
+  <form action="/save" method="POST">
+    WiFi name:<br>
+    <input name="ssid" maxlength="32"><br>
+    Password:<br>
+    <input name="pwd" type="password" maxlength="64"><br><br>
+    <button type="submit">Save</button>
+  </form>
+</body>
+</html>

@@ -3,7 +3,8 @@
 
 typedef enum {
     MSG_SET = 1,
-    MSG_STATE = 2
+    MSG_STATE = 2,
+    MSG_HELLO = 3
 } MsgType;
 
 typedef struct __attribute__((packed)) {
