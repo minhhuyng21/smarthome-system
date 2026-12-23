@@ -1,4 +1,8 @@
-# ESP32 Screen
+# ESP32 JC3248W535 Screen
+![LVGL](https://img.shields.io/badge/LVGL-UI-blue)
+![ESP32-S3](https://img.shields.io/badge/ESP32--S3-JC3248W535-red)
+![HomeKit](https://img.shields.io/badge/Apple-HomeKit-black)
+![ESP-NOW](https://img.shields.io/badge/ESP--NOW-wireless-green)
 
 A small touchscreen panel for controlling the lights at home, built on the JC3248W535 ESP32-S3 display board.
 
