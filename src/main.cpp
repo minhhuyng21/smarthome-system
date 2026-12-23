@@ -7,6 +7,7 @@
 #include "espnow-link/light_model.h"
 #include "espnow-link/homekit.h"
 #include "ui/ui.h"
+#include "wifi-setup/wifi_setup.h"
 JC3248W535_Display display;
 JC3248W535_Touch touch;
 
@@ -45,18 +46,18 @@ void setup() {
     Serial.println("ESP-NOW init failed, UI will still run");
   }
 
-  // 1. Hardware first [D]
+  // 1. Hardware first
   display.begin();
-  display.setRotation(ROTATION_90);        // landscape 480 x 320
+  display.setRotation(ROTATION_90);        \
   display.backlightOn();
   touch.begin();
   display.setTouchRotation(&touch);
 
-  // 2. LVGL core: lv_init() must come before any other lv_ call. [S5]
+  //LVGL core
   lv_init();
-  lv_tick_set_cb(my_tick_cb);              // [S2][S5]
+  lv_tick_set_cb(my_tick_cb);              
 
-  // 3. LVGL display: create -> color format -> buffer -> flush callback. [S1]
+  //LVGL display
   lv_display_t *disp = lv_display_create(480, 320);
   lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);
   lv_display_set_buffers(disp, draw_buf, nullptr, sizeof(draw_buf),
@@ -67,7 +68,7 @@ void setup() {
   lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
   lv_indev_set_read_cb(indev, my_touch_read_cb);
   lv_indev_set_display(indev, disp);
-
+  // functions
   light_model_init();   
   homekit_begin();         
   esp32_screen_init("");
@@ -76,11 +77,12 @@ void setup() {
   homekit_sync_ui();
   
 }
-
 void loop() {
   homeSpan.poll();
+  homekit_log_poll();
   espnow_link_poll();
   light_poll();
+  wifi_setup_poll();
   lv_timer_handler();
   if (canvas_dirty) {
     display.flush();

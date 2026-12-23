@@ -26,9 +26,12 @@
  *  STATIC PROTOTYPES
  **********************/
 
+static void settings_home_card_1_stat_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void settings_home_card_2_stat_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void settings_lv_obj_1_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void settings_lv_obj_2_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void settings_lv_obj_3_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void settings_lv_obj_4_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
@@ -100,11 +103,13 @@ lv_obj_t * settings_create(void)
         lv_obj_add_style(stack, &s_stack, 0);
         home_card_create(stack, 0, "light", "LIGHT - HOME", "1 LIGHT", "Tap to open", "");
 
-        home_card_create(stack, 1, "wifi", "Wifi setup", "CONNECTED", "Scan QR to configure", "");
+        lv_obj_t * home_card_1 = home_card_create(stack, 1, "wifi", "Wifi setup", lv_subject_get_string(subject_wifi_stat), "Scan QR to configure", "");
+        lv_subject_add_observer_obj(subject_wifi_stat, settings_home_card_1_stat_binding_cb, home_card_1, NULL);
 
-        home_card_create(stack, 2, "node", "Nodes", "1 ONLINE", "ESP-NOW - ch 6", "");
+        lv_obj_t * home_card_2 = home_card_create(stack, 2, "devices", "Devices", lv_subject_get_string(subject_dev_stat), "Scan Devices", "");
+        lv_subject_add_observer_obj(subject_dev_stat, settings_home_card_2_stat_binding_cb, home_card_2, NULL);
 
-        home_card_create(stack, 3, "sys", "System", "v0.1", "HomeKit paired", "");
+        home_card_create(stack, 3, "pair", "Pair HomeKit", "HOMEKIT", "Tap to show setup code", "");
 
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_x(lv_obj_1, 16);
@@ -128,13 +133,23 @@ lv_obj_t * settings_create(void)
 
         lv_obj_t * lv_obj_3 = lv_obj_create(lv_obj_0);
         lv_obj_set_x(lv_obj_3, 16);
-        lv_obj_set_y(lv_obj_3, 196);
+        lv_obj_set_y(lv_obj_3, 152);
         lv_obj_set_width(lv_obj_3, 448);
         lv_obj_set_height(lv_obj_3, 108);
         lv_obj_set_scrollable(lv_obj_3, false);
         lv_subject_add_observer_obj(subject_active, settings_lv_obj_3_hidden_binding_cb, lv_obj_3, NULL);
         lv_obj_add_style(lv_obj_3, &s_hit, 0);
-        lv_obj_add_screen_load_event(lv_obj_3, LV_EVENT_CLICKED, pair, LV_SCREEN_LOAD_ANIM_MOVE_LEFT, 300, 0);
+        lv_obj_add_screen_load_event(lv_obj_3, LV_EVENT_CLICKED, devices, LV_SCREEN_LOAD_ANIM_MOVE_LEFT, 300, 0);
+
+        lv_obj_t * lv_obj_4 = lv_obj_create(lv_obj_0);
+        lv_obj_set_x(lv_obj_4, 16);
+        lv_obj_set_y(lv_obj_4, 196);
+        lv_obj_set_width(lv_obj_4, 448);
+        lv_obj_set_height(lv_obj_4, 108);
+        lv_obj_set_scrollable(lv_obj_4, false);
+        lv_subject_add_observer_obj(subject_active, settings_lv_obj_4_hidden_binding_cb, lv_obj_4, NULL);
+        lv_obj_add_style(lv_obj_4, &s_hit, 0);
+        lv_obj_add_screen_load_event(lv_obj_4, LV_EVENT_CLICKED, pair, LV_SCREEN_LOAD_ANIM_MOVE_LEFT, 300, 0);
 
         the_root = lv_obj_0;
     }
@@ -151,6 +166,20 @@ lv_obj_t * settings_create(void)
  *   STATIC FUNCTIONS
  **********************/
 
+static void settings_home_card_1_stat_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    home_card_set_stat(obj, lv_subject_get_string(subject_wifi_stat));
+}
+
+static void settings_home_card_2_stat_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    home_card_set_stat(obj, lv_subject_get_string(subject_dev_stat));
+}
+
 static void settings_lv_obj_1_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
@@ -166,6 +195,13 @@ static void settings_lv_obj_2_hidden_binding_cb(lv_observer_t * observer, lv_sub
 }
 
 static void settings_lv_obj_3_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_hidden(obj, lv_subject_get_int(subject_active) != 2);
+}
+
+static void settings_lv_obj_4_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);

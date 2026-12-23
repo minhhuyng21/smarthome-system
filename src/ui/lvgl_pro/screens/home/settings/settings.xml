@@ -48,22 +48,22 @@
 				index="1"
 				key="wifi"
 				title="Wifi setup"
-				stat="CONNECTED"
+				stat="{subject_wifi_stat}"
 				desc="Scan QR to configure"
 			/>
 			<home_card
 				index="2"
-				key="node"
-				title="Nodes"
-				stat="1 ONLINE"
-				desc="ESP-NOW - ch 6"
+				key="devices"
+				title="Devices"
+				stat="{subject_dev_stat}"
+				desc="Scan Devices"
 			/>
 			<home_card
 				index="3"
-				key="sys"
-				title="System"
-				stat="v0.1"
-				desc="HomeKit paired"
+				key="pair"
+				title="Pair HomeKit"
+				stat="HOMEKIT"
+				desc="Tap to show setup code"
 			/>
 		</lv_obj>
 
@@ -96,6 +96,22 @@
 			<style name="s_hit" />
 			<screen_load_event
 				screen="wifi_setup"
+				anim_type="move_left"
+				duration="300"
+			/>
+		</lv_obj>
+		<!-- Devices -->
+		<lv_obj
+			x="16"
+			y="152"
+			width="448"
+			height="108"
+			scrollable="false"
+			hidden="{subject_active != 2}"
+		>
+			<style name="s_hit" />
+			<screen_load_event
+				screen="devices"
 				anim_type="move_left"
 				duration="300"
 			/>

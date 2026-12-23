@@ -14,11 +14,22 @@
  *      DEFINES
  *********************/
 
+/* A string subject needs a value buffer and a previous-value
+ * buffer per instance. Mirrors LV_XML_INSTANCE_STRING_LEN in the runtime. */
+#ifndef HOME_CARD_STRING_LEN
+    #define HOME_CARD_STRING_LEN 256
+#endif
+
 /**********************
  *      TYPEDEFS
  **********************/
 
 typedef struct {
+    /* <prop bindable="true">: a create() parameter AND an owned subject */
+    lv_subject_t * stat;
+    char stat_buf[HOME_CARD_STRING_LEN];
+    char stat_prev_buf[HOME_CARD_STRING_LEN];
+
     /* A plain <prop> a binding froze. The runtime inlines it, because it
      * re-parses the view per instance; the generator compiles once, so the value
      * is kept here and read back in the callback. A plain field, not a subject:
@@ -55,6 +66,8 @@ static lv_event_code_t home_card_play_timeline_event_trigger_code;
 /* Private event code for a condition trigger. One per XML element, never per
  * instance, so it cannot run away. */
 static lv_event_code_t home_card_play_timeline_event_trigger_code_2;
+static void home_card_strip_stat_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void home_card_lv_label_2_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_card_set_subject_cb(lv_event_t * e);
 static void home_card_lv_obj_0_play_timeline_event_cond_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_card_lv_obj_0_play_timeline_event_cond_cb_2(lv_observer_t * observer, lv_subject_t * subject);
@@ -132,6 +145,9 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
     if(home_card_get_instance_event == 0) home_card_get_instance_event = lv_event_register_id();
     home_card_t * inst = lv_malloc(sizeof(home_card_t));
     lv_memzero(inst, sizeof(home_card_t));
+    inst->stat = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(inst->stat, inst->stat_buf, inst->stat_prev_buf, HOME_CARD_STRING_LEN);
+    lv_subject_set_string(inst->stat, stat);
     inst->index_snapshot = index;
 
     #if ESP32_SCREEN_CHECK_COMPILE_TARGET(ESP32_SCREEN_TARGET_ALL)
@@ -166,7 +182,7 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
         lv_obj_set_align(strip_stat, LV_ALIGN_RIGHT_MID);
         lv_obj_set_x(strip_stat, -18);
         lv_obj_set_y(strip_stat, 0);
-        lv_label_set_text(strip_stat, stat);
+        lv_subject_add_observer_obj(inst->stat, home_card_strip_stat_text_binding_cb, strip_stat, inst);
         lv_obj_add_style(strip_stat, &s_strip_stat, 0);
 
         lv_obj_t * big = lv_obj_create(lv_obj_0);
@@ -193,7 +209,7 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
         lv_obj_set_align(lv_label_2, LV_ALIGN_BOTTOM_RIGHT);
         lv_obj_set_x(lv_label_2, -18);
         lv_obj_set_y(lv_label_2, -18);
-        lv_label_set_text(lv_label_2, stat);
+        lv_subject_add_observer_obj(inst->stat, home_card_lv_label_2_text_binding_cb, lv_label_2, inst);
         lv_obj_add_style(lv_label_2, &s_big_small, 0);
 
         lv_obj_add_event_cb(lv_obj_0, home_card_set_subject_cb, LV_EVENT_CLICKED, inst);
@@ -220,6 +236,18 @@ lv_obj_t * home_card_create(lv_obj_t * parent, int32_t index, const char * key, 
     LV_TRACE_OBJ_CREATE("finished");
 
     return the_root;
+}
+
+void home_card_set_stat(lv_obj_t * obj, const char * stat)
+{
+    home_card_t * inst = home_card_get_instance(obj);
+    if(inst) lv_subject_set_string(inst->stat, stat);
+}
+
+const char * home_card_get_stat(lv_obj_t * obj)
+{
+    home_card_t * inst = home_card_get_instance(obj);
+    return inst ? lv_subject_get_string(inst->stat) : NULL;
 }
 
 lv_anim_timeline_t * home_card_get_timeline(lv_obj_t * obj, home_card_timeline_t timeline_id)
@@ -322,6 +350,7 @@ static home_card_t * home_card_get_instance(lv_obj_t * obj)
 
 static void home_card_destroy_instance(home_card_t * inst)
 {
+    lv_subject_delete(inst->stat);
     if(inst->timelines) {
         for(uint32_t i = 0; i < 1; i++) lv_anim_timeline_delete(inst->timelines[i]);
         lv_free(inst->timelines);
@@ -332,6 +361,22 @@ static void home_card_destroy_instance(home_card_t * inst)
 static void home_card_delete_cb(lv_event_t * e)
 {
     home_card_destroy_instance(lv_event_get_user_data(e));
+}
+
+static void home_card_strip_stat_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    home_card_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_label_set_text(obj, lv_subject_get_string(inst->stat));
+}
+
+static void home_card_lv_label_2_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    home_card_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_label_set_text(obj, lv_subject_get_string(inst->stat));
 }
 
 static void home_card_set_subject_cb(lv_event_t * e)

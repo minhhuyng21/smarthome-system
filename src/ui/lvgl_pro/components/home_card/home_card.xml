@@ -3,7 +3,7 @@
 		<prop name="index" type="int" default="0" />
 		<prop name="key" type="string" default="" />
 		<prop name="title" type="string" default="Card" />
-		<prop name="stat" type="string" default="" />
+		<prop name="stat" type="string" default="" bindable="true" />
 		<prop name="desc" type="string" default="" />
 		<prop name="tag" type="string" default="" />
 	</api>
@@ -115,7 +115,7 @@
 			align="right_mid"
 			x="-18"
 			y="0"
-			text="$stat"
+			text="{stat}"
 		>
 			<style name="s_strip_stat" />
 		</lv_label>
@@ -135,7 +135,7 @@
 			<lv_label align="bottom_left" x="18" y="-18" text="$desc">
 				<style name="s_big_small" />
 			</lv_label>
-			<lv_label align="bottom_right" x="-18" y="-18" text="$stat">
+			<lv_label align="bottom_right" x="-18" y="-18" text="{stat}">
 				<style name="s_big_small" />
 			</lv_label>
 		</lv_obj>

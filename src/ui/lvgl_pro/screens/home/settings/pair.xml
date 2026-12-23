@@ -144,14 +144,5 @@
 				<style name="s_dim" />
 			</lv_label>
 		</lv_obj>
-
-		<!-- Dong trang thai cuoi man hinh -->
-		<lv_label
-			align="bottom_mid"
-			y="-20"
-			text="{subject_hk_state == 1 ? 'Waiting for iPhone...' : (subject_hk_state == 2 ? 'HomeKit: paired' : 'HomeKit: offline')}"
-		>
-			<style name="s_dim" />
-		</lv_label>
 	</view>
 </screen>

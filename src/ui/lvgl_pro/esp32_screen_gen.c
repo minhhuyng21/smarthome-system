@@ -54,6 +54,7 @@ static uint32_t esp32_screen_target = ESP32_SCREEN_COMPILE_TARGET;
  *-------------------*/
 
 lv_obj_t * home = NULL;
+lv_obj_t * devices = NULL;
 lv_obj_t * pair = NULL;
 lv_obj_t * settings = NULL;
 lv_obj_t * wifi_setup = NULL;
@@ -89,6 +90,14 @@ lv_subject_t * subject_light2_on;
 lv_subject_t * subject_hk_state;
 lv_subject_t * subject_hk_code;
 lv_subject_t * subject_hk_qr;
+lv_subject_t * subject_wifi_ap;
+lv_subject_t * subject_wifi_stat;
+lv_subject_t * subject_node1_state;
+lv_subject_t * subject_node2_state;
+lv_subject_t * subject_node1_mac;
+lv_subject_t * subject_node2_mac;
+lv_subject_t * subject_dev_stat;
+lv_subject_t * subject_dev_info;
 
 /**********************
  *      MACROS
@@ -167,7 +176,7 @@ void esp32_screen_init_gen(const char * asset_path)
     subject_hk_state = lv_subject_create(LV_SUBJECT_TYPE_INT);
     lv_subject_set_min_value_int(subject_hk_state, 0);
     lv_subject_set_max_value_int(subject_hk_state, 3);
-    lv_subject_set_int(subject_hk_state, 1);
+    lv_subject_set_int(subject_hk_state, 0);
     static char subject_hk_code_buf[UI_SUBJECT_STRING_LENGTH];
     static char subject_hk_code_prev_buf[UI_SUBJECT_STRING_LENGTH];
     subject_hk_code = lv_subject_create(LV_SUBJECT_TYPE_STRING);
@@ -178,6 +187,43 @@ void esp32_screen_init_gen(const char * asset_path)
     subject_hk_qr = lv_subject_create(LV_SUBJECT_TYPE_STRING);
     lv_subject_set_string_buffer_static(subject_hk_qr, subject_hk_qr_buf, subject_hk_qr_prev_buf, UI_SUBJECT_STRING_LENGTH);
     lv_subject_set_string(subject_hk_qr, "X-HM://0023TFX2GESPS");
+    subject_wifi_ap = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_wifi_ap, 0);
+    lv_subject_set_max_value_int(subject_wifi_ap, 1);
+    lv_subject_set_int(subject_wifi_ap, 0);
+    static char subject_wifi_stat_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_wifi_stat_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_wifi_stat = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_wifi_stat, subject_wifi_stat_buf, subject_wifi_stat_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_wifi_stat, "NOT CONNECTED");
+    subject_node1_state = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_node1_state, 0);
+    lv_subject_set_max_value_int(subject_node1_state, 2);
+    lv_subject_set_int(subject_node1_state, 1);
+    subject_node2_state = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_node2_state, 0);
+    lv_subject_set_max_value_int(subject_node2_state, 2);
+    lv_subject_set_int(subject_node2_state, 0);
+    static char subject_node1_mac_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_node1_mac_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_node1_mac = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_node1_mac, subject_node1_mac_buf, subject_node1_mac_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_node1_mac, "24:6F:28:A1:B2:C3");
+    static char subject_node2_mac_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_node2_mac_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_node2_mac = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_node2_mac, subject_node2_mac_buf, subject_node2_mac_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_node2_mac, "");
+    static char subject_dev_stat_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_dev_stat_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_dev_stat = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_dev_stat, subject_dev_stat_buf, subject_dev_stat_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_dev_stat, "1 NODE");
+    static char subject_dev_info_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_dev_info_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_dev_info = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_dev_info, subject_dev_info_buf, subject_dev_info_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_dev_info, "ESP-NOW - 1 relay node");
 
     /*----------------
      * Translations
@@ -209,6 +255,14 @@ void esp32_screen_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "subject_hk_state", subject_hk_state);
     lv_xml_register_subject(NULL, "subject_hk_code", subject_hk_code);
     lv_xml_register_subject(NULL, "subject_hk_qr", subject_hk_qr);
+    lv_xml_register_subject(NULL, "subject_wifi_ap", subject_wifi_ap);
+    lv_xml_register_subject(NULL, "subject_wifi_stat", subject_wifi_stat);
+    lv_xml_register_subject(NULL, "subject_node1_state", subject_node1_state);
+    lv_xml_register_subject(NULL, "subject_node2_state", subject_node2_state);
+    lv_xml_register_subject(NULL, "subject_node1_mac", subject_node1_mac);
+    lv_xml_register_subject(NULL, "subject_node2_mac", subject_node2_mac);
+    lv_xml_register_subject(NULL, "subject_dev_stat", subject_dev_stat);
+    lv_xml_register_subject(NULL, "subject_dev_info", subject_dev_info);
 
     /* Register callbacks */
 
@@ -229,11 +283,13 @@ void esp32_screen_init_gen(const char * asset_path)
      * manually from XML using lv_xml_create() */
     /* Create all the permanent screens first so that they can reference each other */
     home = lv_obj_create(NULL);
+    devices = lv_obj_create(NULL);
     pair = lv_obj_create(NULL);
     settings = lv_obj_create(NULL);
     wifi_setup = lv_obj_create(NULL);
 
     home_create();
+    devices_create();
     pair_create();
     settings_create();
     wifi_setup_create();

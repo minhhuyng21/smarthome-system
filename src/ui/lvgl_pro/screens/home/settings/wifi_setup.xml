@@ -55,12 +55,11 @@
 			dark_color="0x000000"
 			light_color="0xffffff"
 			quiet_zone="true"
-			data="WIFI:T:WPA;S:ESP-Screen-Setup;P:espscreen;;"
+			data="WIFI:T:WPA;S:ESP-Screen-Setup;P:21012008;;"
 		/>
 		<lv_label x="55" y="218" text="Join ESP-wifi">
 			<style name="s_dim" />
 		</lv_label>
-
 		<!-- QR 2: mo trang cau hinh -->
 		<lv_qrcode
 			x="285"
@@ -85,7 +84,12 @@
 		>
 			<style name="s_btn" />
 			<style name="s_btn_pressed" selector="pressed" />
-			<lv_label align="center" text="START SETUP">
+			<!-- Click -> subject_wifi_ap = 1 -> ui.cpp calls wifi_setup_start() -->
+			<set_subject_event subject="subject_wifi_ap" value="1" />
+			<lv_label
+				align="center"
+				text="{subject_wifi_ap == 1 ? 'SETUP RUNNING...' : 'START SETUP'}"
+			>
 				<style name="s_t14" />
 			</lv_label>
 		</lv_obj>

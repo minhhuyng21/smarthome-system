@@ -1,24 +1,98 @@
 <!DOCTYPE html>
 <!--
-  ESP Screen - WiFi setup page (opened at http://192.168.4.1)
-  Edit this file freely to upgrade the page.
-  Keep: form action="/save" method="POST", and the field names "ssid" and "pwd"
-  (wifi_setup.cpp reads them).
+  ESP Screen - WiFi setup page (served at http://192.168.4.1)
+  Style = same as the screen: dark bg, grey cards r=20, orange active card.
+  Keep: form action="/save" method="POST", fields "ssid" and "pwd".
+  GET /scan -> [{"ssid":"Home","rssi":-52,"lock":1}, ...]  (202 = still scanning)
 -->
 <html>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ESP Screen WiFi</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP Screen WiFi</title>
+<style>
+:root{--bg:#0b0b0c;--card:#2a2a2e;--acc:#ff7a3d;--ink:#260e02;--txt:#ededed;--dim:#8e8e93}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,system-ui,sans-serif}
+.wrap{max-width:440px;margin:0 auto;padding:20px 16px 32px}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+h1{font-size:28px;font-weight:600;margin:4px 0 16px}
+.stat{background:var(--card);border-radius:20px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.net{background:var(--card);border-radius:20px;overflow:hidden;transition:background .25s}
+.row{height:44px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.sig{color:var(--dim);font-size:13px;font-family:monospace}
+.body{display:none;padding:0 18px 18px}
+.net.on{background:var(--acc);color:var(--ink)}
+.net.on .sig{color:var(--ink)}
+.net.on .body{display:block}
+input{width:100%;height:44px;border:0;border-radius:14px;padding:0 14px;margin-top:8px;font-size:16px;background:var(--bg);color:var(--txt)}
+button{width:100%;height:44px;border:0;border-radius:14px;margin-top:10px;font-size:15px;font-weight:600;background:var(--ink);color:var(--acc)}
+.hint{color:var(--dim);font-size:13px;margin-top:20px;text-align:center}
+.empty{color:var(--dim);font-size:13px;padding:6px 4px}
+</style>
 </head>
 <body>
-  <h2>ESP Screen WiFi setup</h2>
-  <form action="/save" method="POST">
-    WiFi name:<br>
-    <input name="ssid" maxlength="32"><br>
-    Password:<br>
-    <input name="pwd" type="password" maxlength="64"><br><br>
-    <button type="submit">Save</button>
-  </form>
+<div class="wrap">
+  <div class="lbl">ESP Screen</div>
+  <h1>WiFi setup</h1>
+
+  <div class="stat"><span>ESP-Screen-Setup</span><span class="sig">192.168.4.1</span></div>
+
+  <div class="lbl">Choose a network (2.4 GHz)</div>
+  <div class="list" id="list"><div class="empty" id="msg">Scanning...</div></div>
+
+  <div class="list">
+    <!-- Manual entry: always available -->
+    <form class="net" id="other" action="/save" method="POST">
+      <div class="row" onclick="pick(this.parentNode)"><span>Other network...</span><span class="sig">+</span></div>
+      <div class="body">
+        <input name="ssid" placeholder="WiFi name" maxlength="32" required>
+        <input name="pwd" type="password" placeholder="Password" maxlength="64">
+        <button type="submit">Connect</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="hint">After Connect, ESP Screen restarts and joins your WiFi.</div>
+</div>
+
+<script>
+// Open one card, close the others (same idea as home_card on the screen)
+function pick(el){
+  document.querySelectorAll('.net').forEach(n=>{ if(n!==el) n.classList.remove('on'); });
+  el.classList.toggle('on');
+}
+
+function bars(r){ var n=r>-55?4:r>-65?3:r>-75?2:1; return '||||'.slice(0,n).padEnd(4,'.'); }
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function show(nets){
+  var list=document.getElementById('list');
+  if(!nets.length){ document.getElementById('msg').textContent='No network found. Use "Other network".'; return; }
+  list.innerHTML=nets.map(n=>
+    '<form class="net" action="/save" method="POST">'+
+      '<div class="row" onclick="pick(this.parentNode)"><span>'+esc(n.ssid)+'</span>'+
+      '<span class="sig">'+(n.lock?'&#128274; ':'')+bars(n.rssi)+'</span></div>'+
+      '<div class="body"><input type="hidden" name="ssid" value="'+esc(n.ssid)+'">'+
+      (n.lock?'<input name="pwd" type="password" placeholder="Password" maxlength="64" required>'
+             :'<input type="hidden" name="pwd" value="">')+
+      '<button type="submit">Connect</button></div></form>').join('');
+}
+
+if(location.protocol==='file:'){
+  show([{ssid:'Home_2.4G',rssi:-48,lock:1},{ssid:'ACLAB',rssi:-63,lock:1},{ssid:'Cafe Free',rssi:-80,lock:0}]);
+}else{
+  scan();
+}
+
+function scan(){
+  fetch('/scan').then(r=>{
+    if(r.status===202){ setTimeout(scan,1000); return null; }
+    return r.json();
+  }).then(d=>{ if(d) show(d); })
+    .catch(()=>{ document.getElementById('msg').textContent='Scan not available. Use "Other network".'; });
+}
+</script>
 </body>
 </html>

@@ -16,6 +16,48 @@ static void handle_root() {
   server.send(200, "text/html", setup_html);
 }
 
+
+
+
+static String json_escape(const String &in) {
+  String out;
+  for (char c : in) {
+    if (c == '"' || c == '\\') {
+      out += '\\';
+    }
+    out += c;
+  }
+  return out;
+}
+static void handle_scan() {
+  int n = WiFi.scanComplete();
+
+  if (n == WIFI_SCAN_FAILED) {            
+    WiFi.scanNetworks(true);             
+    server.send(202, "application/json", "[]");   
+    return;
+  }
+  if (n == WIFI_SCAN_RUNNING) {       
+    server.send(202, "application/json", "[]");
+    return;
+  }
+
+  String json = "[";
+  for (int i = 0; i < n; i++) {
+    if (WiFi.SSID(i).length() == 0) continue;     // hidden network, skip
+    if (json.length() > 1) json += ",";
+    json += "{\"ssid\":\"" + json_escape(WiFi.SSID(i)) + "\"";
+    json += ",\"rssi\":" + String(WiFi.RSSI(i));
+    json += ",\"lock\":" + String(WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? 0 : 1);
+    json += "}";
+  }
+  json += "]";
+
+  WiFi.scanDelete();                     
+  server.send(200, "application/json", json);    
+}
+
+
 static void handle_save() {
   String ssid = server.arg("ssid");
   String pwd  = server.arg("pwd");
@@ -38,8 +80,9 @@ void wifi_setup_start() {
 
   server.on("/", handle_root);
   server.on("/save", HTTP_POST, handle_save);
+  server.on("/scan", handle_scan);
   server.begin();
-
+  WiFi.scanNetworks(true);
   s_running = true;
   Serial.printf("[wifi-setup] AP '%s' started, open http://%s\n",AP_SSID, WiFi.softAPIP().toString().c_str());
 }

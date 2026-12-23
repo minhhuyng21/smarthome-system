@@ -26,6 +26,9 @@
  *  STATIC PROTOTYPES
  **********************/
 
+static void wifi_setup_set_subject_cb(lv_event_t * e);
+static void wifi_setup_lv_label_4_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+
 /**********************
  *   GLOBAL FUNCTIONS
  **********************/
@@ -116,7 +119,7 @@ lv_obj_t * wifi_setup_create(void)
         lv_qrcode_set_dark_color(lv_qrcode_0, lv_color_hex(0x000000));
         lv_qrcode_set_light_color(lv_qrcode_0, lv_color_hex(0xffffff));
         lv_qrcode_set_quiet_zone(lv_qrcode_0, true);
-        lv_qrcode_set_data(lv_qrcode_0, "WIFI:T:WPA;S:ESP-Screen-Setup;P:espscreen;;");
+        lv_qrcode_set_data(lv_qrcode_0, "WIFI:T:WPA;S:ESP-Screen-Setup;P:21012008;;");
 
         lv_obj_t * lv_label_2 = lv_label_create(lv_obj_0);
         lv_obj_set_x(lv_label_2, 55);
@@ -148,9 +151,10 @@ lv_obj_t * wifi_setup_create(void)
         lv_obj_set_scrollable(btn_start, false);
         lv_obj_add_style(btn_start, &s_btn, 0);
         lv_obj_add_style(btn_start, &s_btn_pressed, LV_STATE_PRESSED);
+        lv_obj_add_event_cb(btn_start, wifi_setup_set_subject_cb, LV_EVENT_CLICKED, NULL);
         lv_obj_t * lv_label_4 = lv_label_create(btn_start);
         lv_obj_set_align(lv_label_4, LV_ALIGN_CENTER);
-        lv_label_set_text(lv_label_4, "START SETUP");
+        lv_subject_add_observer_obj(subject_wifi_ap, wifi_setup_lv_label_4_text_binding_cb, lv_label_4, NULL);
         lv_obj_add_style(lv_label_4, &s_t14, 0);
 
         the_root = lv_obj_0;
@@ -167,4 +171,17 @@ lv_obj_t * wifi_setup_create(void)
 /**********************
  *   STATIC FUNCTIONS
  **********************/
+
+static void wifi_setup_set_subject_cb(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    lv_subject_set_int(subject_wifi_ap, 1);
+}
+
+static void wifi_setup_lv_label_4_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_label_set_text(obj, lv_subject_get_int(subject_wifi_ap) == 1 ? "SETUP RUNNING..." : "START SETUP");
+}
 

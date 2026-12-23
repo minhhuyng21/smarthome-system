@@ -33,7 +33,6 @@ static void pair_lv_obj_3_hidden_binding_cb(lv_observer_t * observer, lv_subject
 static void pair_lv_obj_4_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void pair_lv_label_9_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void pair_lv_label_10_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void pair_lv_label_11_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
@@ -221,12 +220,6 @@ lv_obj_t * pair_create(void)
         lv_subject_add_observer_obj(subject_hk_state, pair_lv_label_10_text_binding_cb, lv_label_10, NULL);
         lv_obj_add_style(lv_label_10, &s_dim, 0);
 
-        lv_obj_t * lv_label_11 = lv_label_create(lv_obj_0);
-        lv_obj_set_align(lv_label_11, LV_ALIGN_BOTTOM_MID);
-        lv_obj_set_y(lv_label_11, -20);
-        lv_subject_add_observer_obj(subject_hk_state, pair_lv_label_11_text_binding_cb, lv_label_11, NULL);
-        lv_obj_add_style(lv_label_11, &s_dim, 0);
-
         the_root = lv_obj_0;
     }
     #endif
@@ -289,14 +282,5 @@ static void pair_lv_label_10_text_binding_cb(lv_observer_t * observer, lv_subjec
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
     lv_label_set_text(obj, lv_subject_get_int(subject_hk_state) == 3 ? "Please wait" : "Go to Settings > Wifi setup first");
-}
-
-static void pair_lv_label_11_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
-{
-    LV_UNUSED(subject);
-    lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    char eval_buf_1[LV_XML_EVAL_STRING_BUF_SIZE];
-    lv_snprintf(eval_buf_1, sizeof(eval_buf_1), "%s", (lv_subject_get_int(subject_hk_state) == 2 ? "HomeKit: paired" : "HomeKit: offline") ? "true" : "false");
-    lv_label_set_text(obj, lv_subject_get_int(subject_hk_state) == 1 ? "Waiting for iPhone..." : eval_buf_1);
 }
 

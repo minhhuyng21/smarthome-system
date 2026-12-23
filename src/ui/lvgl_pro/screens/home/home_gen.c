@@ -33,7 +33,6 @@ static lv_style_t * home_s_pill_on_ref; /* set in create(), read by a binding ca
 static lv_style_t * home_s_pill_t_on_ref; /* set in create(), read by a binding callback */
 static void home_lv_obj_2_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_set_subject_cb(lv_event_t * e);
-static void home_set_subject_cb_2(lv_event_t * e);
 static void home_lv_label_2_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_label_3_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_label_3_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
@@ -41,19 +40,12 @@ static void home_lv_obj_3_style_enabled_cb(lv_observer_t * observer, lv_subject_
 static void home_lv_label_4_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_label_4_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_obj_4_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void home_set_subject_cb_3(lv_event_t * e);
+static void home_set_subject_cb_2(lv_event_t * e);
 static void home_lv_label_5_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_label_6_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_obj_5_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_label_7_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void home_lv_label_7_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void home_lv_obj_6_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void home_set_subject_cb_4(lv_event_t * e);
-static void home_lv_label_8_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void home_lv_label_9_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void home_lv_obj_7_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void home_lv_label_10_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void home_lv_label_10_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
@@ -72,6 +64,7 @@ lv_obj_t * home_create(void)
     static lv_style_t s_bg;
     static lv_style_t s_card;
     static lv_style_t s_card_on;
+    static lv_style_t s_card_disabled;
     static lv_style_t s_card_pressed;
     static lv_style_t s_nav_btn;
     static lv_style_t s_t14;
@@ -103,6 +96,7 @@ lv_obj_t * home_create(void)
         lv_style_init(&s_bg);
         lv_style_init(&s_card);
         lv_style_init(&s_card_on);
+        lv_style_init(&s_card_disabled);
         lv_style_init(&s_card_pressed);
         lv_style_init(&s_nav_btn);
         lv_style_init(&s_t14);
@@ -131,6 +125,7 @@ lv_obj_t * home_create(void)
         lv_style_transition_dsc_init(&s_card_trans_dsc, s_card_trans_props, lv_anim_path_linear, 180, 0, NULL);
         lv_style_set_transition(&s_card, &s_card_trans_dsc);
         lv_style_set_bg_color(&s_card_on, C_ACCENT);
+        lv_style_set_opa(&s_card_disabled, 110);
         lv_style_set_opa(&s_card_pressed, 190);
         lv_style_set_translate_y(&s_card_pressed, 2);
         lv_style_transition_dsc_init(&s_card_pressed_trans_dsc, s_card_pressed_trans_props, lv_anim_path_linear, 80, 0, NULL);
@@ -209,10 +204,8 @@ lv_obj_t * home_create(void)
         lv_obj_add_style(lv_obj_2, &s_card_on, 0);
         home_s_card_on_ref = &s_card_on;
         lv_subject_add_observer_obj(subject_light1_on, home_lv_obj_2_style_enabled_cb, lv_obj_2, NULL);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_obj_2_style_enabled_cb, lv_obj_2, NULL);
         lv_obj_add_style(lv_obj_2, &s_card_pressed, LV_STATE_PRESSED);
         lv_obj_add_event_cb(lv_obj_2, home_set_subject_cb, LV_EVENT_CLICKED, NULL);
-        lv_obj_add_event_cb(lv_obj_2, home_set_subject_cb_2, LV_EVENT_CLICKED, NULL);
         lv_obj_t * lv_label_2 = lv_label_create(lv_obj_2);
         lv_obj_set_x(lv_label_2, 18);
         lv_obj_set_y(lv_label_2, 20);
@@ -221,18 +214,15 @@ lv_obj_t * home_create(void)
         lv_obj_add_style(lv_label_2, &s_t20_on, 0);
         home_s_t20_on_ref = &s_t20_on;
         lv_subject_add_observer_obj(subject_light1_on, home_lv_label_2_style_enabled_cb, lv_label_2, NULL);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_2_style_enabled_cb, lv_label_2, NULL);
 
         lv_obj_t * lv_label_3 = lv_label_create(lv_obj_2);
         lv_obj_set_x(lv_label_3, 18);
         lv_obj_set_y(lv_label_3, 50);
         lv_subject_add_observer_obj(subject_light1_on, home_lv_label_3_text_binding_cb, lv_label_3, NULL);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_3_text_binding_cb, lv_label_3, NULL);
         lv_obj_add_style(lv_label_3, &s_t14, 0);
         lv_obj_add_style(lv_label_3, &s_t14_on, 0);
         home_s_t14_on_ref = &s_t14_on;
         lv_subject_add_observer_obj(subject_light1_on, home_lv_label_3_style_enabled_cb, lv_label_3, NULL);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_3_style_enabled_cb, lv_label_3, NULL);
 
         lv_obj_t * lv_obj_3 = lv_obj_create(lv_obj_2);
         lv_obj_set_align(lv_obj_3, LV_ALIGN_BOTTOM_MID);
@@ -247,16 +237,13 @@ lv_obj_t * home_create(void)
         lv_obj_add_style(lv_obj_3, &s_pill_on, 0);
         home_s_pill_on_ref = &s_pill_on;
         lv_subject_add_observer_obj(subject_light1_on, home_lv_obj_3_style_enabled_cb, lv_obj_3, NULL);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_obj_3_style_enabled_cb, lv_obj_3, NULL);
         lv_obj_t * lv_label_4 = lv_label_create(lv_obj_3);
         lv_obj_set_align(lv_label_4, LV_ALIGN_CENTER);
         lv_subject_add_observer_obj(subject_light1_on, home_lv_label_4_text_binding_cb, lv_label_4, NULL);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_4_text_binding_cb, lv_label_4, NULL);
         lv_obj_add_style(lv_label_4, &s_pill_t28, 0);
         lv_obj_add_style(lv_label_4, &s_pill_t_on, 0);
         home_s_pill_t_on_ref = &s_pill_t_on;
         lv_subject_add_observer_obj(subject_light1_on, home_lv_label_4_style_enabled_cb, lv_label_4, NULL);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_4_style_enabled_cb, lv_label_4, NULL);
 
         lv_obj_t * lv_obj_4 = lv_obj_create(lv_obj_0);
         lv_obj_set_x(lv_obj_4, 216);
@@ -269,7 +256,7 @@ lv_obj_t * home_create(void)
         home_s_card_on_ref = &s_card_on;
         lv_subject_add_observer_obj(subject_light1_on, home_lv_obj_4_style_enabled_cb, lv_obj_4, NULL);
         lv_obj_add_style(lv_obj_4, &s_card_pressed, LV_STATE_PRESSED);
-        lv_obj_add_event_cb(lv_obj_4, home_set_subject_cb_3, LV_EVENT_CLICKED, NULL);
+        lv_obj_add_event_cb(lv_obj_4, home_set_subject_cb_2, LV_EVENT_CLICKED, NULL);
         lv_obj_t * lv_label_5 = lv_label_create(lv_obj_4);
         lv_obj_set_x(lv_label_5, 18);
         lv_obj_set_y(lv_label_5, 30);
@@ -314,29 +301,20 @@ lv_obj_t * home_create(void)
         lv_obj_set_width(lv_obj_6, 248);
         lv_obj_set_height(lv_obj_6, 114);
         lv_obj_set_scrollable(lv_obj_6, false);
+        lv_obj_set_clickable(lv_obj_6, false);
         lv_obj_add_style(lv_obj_6, &s_card, 0);
-        lv_obj_add_style(lv_obj_6, &s_card_on, 0);
-        home_s_card_on_ref = &s_card_on;
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_obj_6_style_enabled_cb, lv_obj_6, NULL);
-        lv_obj_add_style(lv_obj_6, &s_card_pressed, LV_STATE_PRESSED);
-        lv_obj_add_event_cb(lv_obj_6, home_set_subject_cb_4, LV_EVENT_CLICKED, NULL);
+        lv_obj_add_style(lv_obj_6, &s_card_disabled, 0);
         lv_obj_t * lv_label_8 = lv_label_create(lv_obj_6);
         lv_obj_set_x(lv_label_8, 18);
         lv_obj_set_y(lv_label_8, 30);
         lv_label_set_text(lv_label_8, "Light 2");
         lv_obj_add_style(lv_label_8, &s_t20, 0);
-        lv_obj_add_style(lv_label_8, &s_t20_on, 0);
-        home_s_t20_on_ref = &s_t20_on;
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_8_style_enabled_cb, lv_label_8, NULL);
 
         lv_obj_t * lv_label_9 = lv_label_create(lv_obj_6);
         lv_obj_set_x(lv_label_9, 18);
         lv_obj_set_y(lv_label_9, 60);
         lv_label_set_text(lv_label_9, "Not connected");
         lv_obj_add_style(lv_label_9, &s_t14, 0);
-        lv_obj_add_style(lv_label_9, &s_t14_on, 0);
-        home_s_t14_on_ref = &s_t14_on;
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_9_style_enabled_cb, lv_label_9, NULL);
 
         lv_obj_t * lv_obj_7 = lv_obj_create(lv_obj_6);
         lv_obj_set_align(lv_obj_7, LV_ALIGN_RIGHT_MID);
@@ -347,16 +325,10 @@ lv_obj_t * home_create(void)
         lv_obj_set_clickable(lv_obj_7, false);
         lv_obj_set_scrollable(lv_obj_7, false);
         lv_obj_add_style(lv_obj_7, &s_pill, 0);
-        lv_obj_add_style(lv_obj_7, &s_pill_on, 0);
-        home_s_pill_on_ref = &s_pill_on;
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_obj_7_style_enabled_cb, lv_obj_7, NULL);
         lv_obj_t * lv_label_10 = lv_label_create(lv_obj_7);
         lv_obj_set_align(lv_label_10, LV_ALIGN_CENTER);
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_10_text_binding_cb, lv_label_10, NULL);
+        lv_label_set_text(lv_label_10, "--");
         lv_obj_add_style(lv_label_10, &s_pill_t14, 0);
-        lv_obj_add_style(lv_label_10, &s_pill_t_on, 0);
-        home_s_pill_t_on_ref = &s_pill_t_on;
-        lv_subject_add_observer_obj(subject_light2_on, home_lv_label_10_style_enabled_cb, lv_label_10, NULL);
 
         the_root = lv_obj_0;
     }
@@ -377,26 +349,20 @@ static void home_lv_obj_2_style_enabled_cb(lv_observer_t * observer, lv_subject_
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_card_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1 || lv_subject_get_int(subject_light2_on) == 1);
+    lv_obj_set_style_enabled(obj, home_s_card_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1);
 }
 
 static void home_set_subject_cb(lv_event_t * e)
 {
     LV_UNUSED(e);
-    lv_subject_set_int(subject_light1_on, lv_subject_get_int(subject_light1_on) == 1 || lv_subject_get_int(subject_light2_on) == 1 ? 0 : 1);
-}
-
-static void home_set_subject_cb_2(lv_event_t * e)
-{
-    LV_UNUSED(e);
-    lv_subject_set_int(subject_light2_on, lv_subject_get_int(subject_light1_on));
+    lv_subject_set_int(subject_light1_on, lv_subject_get_int(subject_light1_on) == 1 ? 0 : 1);
 }
 
 static void home_lv_label_2_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_t20_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1 || lv_subject_get_int(subject_light2_on) == 1);
+    lv_obj_set_style_enabled(obj, home_s_t20_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1);
 }
 
 static void home_lv_label_3_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
@@ -404,7 +370,7 @@ static void home_lv_label_3_text_binding_cb(lv_observer_t * observer, lv_subject
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
     char eval_buf_1[LV_XML_EVAL_STRING_BUF_SIZE];
-    lv_snprintf(eval_buf_1, sizeof(eval_buf_1), "%d%s", (int)(lv_subject_get_int(subject_light1_on) + lv_subject_get_int(subject_light2_on)), " / 2 active");
+    lv_snprintf(eval_buf_1, sizeof(eval_buf_1), "%d%s", (int)(lv_subject_get_int(subject_light1_on)), " / 1 active");
     lv_label_set_text(obj, eval_buf_1);
 }
 
@@ -412,28 +378,28 @@ static void home_lv_label_3_style_enabled_cb(lv_observer_t * observer, lv_subjec
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_t14_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1 || lv_subject_get_int(subject_light2_on) == 1);
+    lv_obj_set_style_enabled(obj, home_s_t14_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1);
 }
 
 static void home_lv_obj_3_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_pill_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1 || lv_subject_get_int(subject_light2_on) == 1);
+    lv_obj_set_style_enabled(obj, home_s_pill_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1);
 }
 
 static void home_lv_label_4_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_label_set_text(obj, lv_subject_get_int(subject_light1_on) == 1 || lv_subject_get_int(subject_light2_on) == 1 ? "ON" : "OFF");
+    lv_label_set_text(obj, lv_subject_get_int(subject_light1_on) == 1 ? "ON" : "OFF");
 }
 
 static void home_lv_label_4_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_pill_t_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1 || lv_subject_get_int(subject_light2_on) == 1);
+    lv_obj_set_style_enabled(obj, home_s_pill_t_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1);
 }
 
 static void home_lv_obj_4_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
@@ -443,7 +409,7 @@ static void home_lv_obj_4_style_enabled_cb(lv_observer_t * observer, lv_subject_
     lv_obj_set_style_enabled(obj, home_s_card_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1);
 }
 
-static void home_set_subject_cb_3(lv_event_t * e)
+static void home_set_subject_cb_2(lv_event_t * e)
 {
     LV_UNUSED(e);
     lv_subject_set_int(subject_light1_on, lv_subject_get_int(subject_light1_on) == 1 ? 0 : 1);
@@ -482,53 +448,5 @@ static void home_lv_label_7_style_enabled_cb(lv_observer_t * observer, lv_subjec
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
     lv_obj_set_style_enabled(obj, home_s_pill_t_on_ref, 0, lv_subject_get_int(subject_light1_on) == 1);
-}
-
-static void home_lv_obj_6_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
-{
-    LV_UNUSED(subject);
-    lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_card_on_ref, 0, lv_subject_get_int(subject_light2_on) == 1);
-}
-
-static void home_set_subject_cb_4(lv_event_t * e)
-{
-    LV_UNUSED(e);
-    lv_subject_set_int(subject_light2_on, lv_subject_get_int(subject_light2_on) == 1 ? 0 : 1);
-}
-
-static void home_lv_label_8_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
-{
-    LV_UNUSED(subject);
-    lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_t20_on_ref, 0, lv_subject_get_int(subject_light2_on) == 1);
-}
-
-static void home_lv_label_9_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
-{
-    LV_UNUSED(subject);
-    lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_t14_on_ref, 0, lv_subject_get_int(subject_light2_on) == 1);
-}
-
-static void home_lv_obj_7_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
-{
-    LV_UNUSED(subject);
-    lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_pill_on_ref, 0, lv_subject_get_int(subject_light2_on) == 1);
-}
-
-static void home_lv_label_10_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
-{
-    LV_UNUSED(subject);
-    lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_label_set_text(obj, lv_subject_get_int(subject_light2_on) == 1 ? "ON" : "OFF");
-}
-
-static void home_lv_label_10_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
-{
-    LV_UNUSED(subject);
-    lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_enabled(obj, home_s_pill_t_on_ref, 0, lv_subject_get_int(subject_light2_on) == 1);
 }
 

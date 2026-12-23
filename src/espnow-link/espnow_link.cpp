@@ -55,6 +55,7 @@ static void on_sent(const uint8_t *mac, esp_now_send_status_t status)
 
 bool espnow_link_init() {
   WiFi.mode(WIFI_STA);
+  Serial.printf("[espnow] screen MAC = %s\n", WiFi.macAddress().c_str());
   WiFi.disconnect();
   esp_wifi_set_channel(ESPNOW_WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE);
 

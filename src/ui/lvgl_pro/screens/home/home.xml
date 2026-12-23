@@ -20,6 +20,8 @@
 			<transition props="opa translate_y" duration="180" />
 		</style>
 		<style name="s_card_on" bg_color="{c_accent}" />
+		<!-- Placeholder (Light 2): ca the mo di -->
+		<style name="s_card_disabled" opa="110" />
 		<style name="s_card_pressed" opa="190" translate_y="2">
 			<transition props="opa translate_y" duration="80" />
 		</style>
@@ -93,39 +95,35 @@
 			</lv_label>
 		</lv_obj>
 
-		<!-- Cot trai: The tong All Lights (188 x 240) -->
+		<!-- Cot trai: The tong All Lights (188 x 240). Hien chi theo Light 1 (Light 2 chua co relay) -->
 		<lv_obj x="16" y="64" width="188" height="240" scrollable="false">
 			<style name="s_card" />
 			<style
 				name="s_card_on"
-				enabled="{subject_light1_on == 1 OR subject_light2_on == 1}"
+				enabled="{subject_light1_on == 1}"
 			/>
 			<style name="s_card_pressed" selector="pressed" />
 			<set_subject_event
 				subject="subject_light1_on"
-				value="{subject_light1_on == 1 OR subject_light2_on == 1 ? 0 : 1}"
-			/>
-			<set_subject_event
-				subject="subject_light2_on"
-				value="{subject_light1_on}"
+				value="{subject_light1_on == 1 ? 0 : 1}"
 			/>
 
 			<lv_label x="18" y="20" text="All Lights">
 				<style name="s_t20" />
 				<style
 					name="s_t20_on"
-					enabled="{subject_light1_on == 1 OR subject_light2_on == 1}"
+					enabled="{subject_light1_on == 1}"
 				/>
 			</lv_label>
 			<lv_label
 				x="18"
 				y="50"
-				text="{subject_light1_on + subject_light2_on . ' / 2 active'}"
+				text="{subject_light1_on . ' / 1 active'}"
 			>
 				<style name="s_t14" />
 				<style
 					name="s_t14_on"
-					enabled="{subject_light1_on == 1 OR subject_light2_on == 1}"
+					enabled="{subject_light1_on == 1}"
 				/>
 			</lv_label>
 
@@ -142,16 +140,16 @@
 				<style name="s_pill_big" />
 				<style
 					name="s_pill_on"
-					enabled="{subject_light1_on == 1 OR subject_light2_on == 1}"
+					enabled="{subject_light1_on == 1}"
 				/>
 				<lv_label
 					align="center"
-					text="{subject_light1_on == 1 OR subject_light2_on == 1 ? 'ON' : 'OFF'}"
+					text="{subject_light1_on == 1 ? 'ON' : 'OFF'}"
 				>
 					<style name="s_pill_t28" />
 					<style
 						name="s_pill_t_on"
-						enabled="{subject_light1_on == 1 OR subject_light2_on == 1}"
+						enabled="{subject_light1_on == 1}"
 					/>
 				</lv_label>
 			</lv_obj>
@@ -200,23 +198,24 @@
 			</lv_obj>
 		</lv_obj>
 
-		<!-- Cot phai - Duoi: Light 2 (248 x 114) -->
-		<lv_obj x="216" y="190" width="248" height="114" scrollable="false">
+		<!-- Cot phai - Duoi: Light 2 (248 x 114). Placeholder: chua co relay,
+		     khong subject, khong event, khong bam duoc -->
+		<lv_obj
+			x="216"
+			y="190"
+			width="248"
+			height="114"
+			scrollable="false"
+			clickable="false"
+		>
 			<style name="s_card" />
-			<style name="s_card_on" enabled="{subject_light2_on == 1}" />
-			<style name="s_card_pressed" selector="pressed" />
-			<set_subject_event
-				subject="subject_light2_on"
-				value="{subject_light2_on == 1 ? 0 : 1}"
-			/>
+			<style name="s_card_disabled" />
 
 			<lv_label x="18" y="30" text="Light 2">
 				<style name="s_t20" />
-				<style name="s_t20_on" enabled="{subject_light2_on == 1}" />
 			</lv_label>
 			<lv_label x="18" y="60" text="Not connected">
 				<style name="s_t14" />
-				<style name="s_t14_on" enabled="{subject_light2_on == 1}" />
 			</lv_label>
 
 			<lv_obj
@@ -229,16 +228,8 @@
 				scrollable="false"
 			>
 				<style name="s_pill" />
-				<style name="s_pill_on" enabled="{subject_light2_on == 1}" />
-				<lv_label
-					align="center"
-					text="{subject_light2_on == 1 ? 'ON' : 'OFF'}"
-				>
+				<lv_label align="center" text="--">
 					<style name="s_pill_t14" />
-					<style
-						name="s_pill_t_on"
-						enabled="{subject_light2_on == 1}"
-					/>
 				</lv_label>
 			</lv_obj>
 		</lv_obj>

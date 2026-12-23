@@ -90,6 +90,7 @@ static inline int32_t esp32_screen_style_transition_bezier_path_helper(const lv_
  *------------------*/
 
 extern lv_obj_t * home;
+extern lv_obj_t * devices;
 extern lv_obj_t * pair;
 extern lv_obj_t * settings;
 extern lv_obj_t * wifi_setup;
@@ -124,6 +125,14 @@ extern lv_subject_t * subject_light2_on;
 extern lv_subject_t * subject_hk_state;
 extern lv_subject_t * subject_hk_code;
 extern lv_subject_t * subject_hk_qr;
+extern lv_subject_t * subject_wifi_ap;
+extern lv_subject_t * subject_wifi_stat;
+extern lv_subject_t * subject_node1_state;
+extern lv_subject_t * subject_node2_state;
+extern lv_subject_t * subject_node1_mac;
+extern lv_subject_t * subject_node2_mac;
+extern lv_subject_t * subject_dev_stat;
+extern lv_subject_t * subject_dev_info;
 
 /**********************
  * GLOBAL PROTOTYPES
@@ -154,6 +163,7 @@ void esp32_screen_init_gen(const char * asset_path);
 /*Include all the widgets, components and screens of this library*/
 #include "components/home_card/home_card_gen.h"
 #include "screens/home/home_gen.h"
+#include "screens/home/settings/devices_gen.h"
 #include "screens/home/settings/pair_gen.h"
 #include "screens/home/settings/settings_gen.h"
 #include "screens/home/settings/wifi_setup_gen.h"
